@@ -1,1 +1,1 @@
-{"v":"4.62.0","vc":46200,"note":"Enklare Koran-startsida med stora knappar och svenska surnamn + nytt Röstprov (Koranen → ⚙ → Röstprov)"}
+{"v":"4.62.1","vc":46201,"note":"Röstprovet går nu via Gemini API: lägg in en Gemini-nyckel från aistudio.google.com i Röstprov"}
