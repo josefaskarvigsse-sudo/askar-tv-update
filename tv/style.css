@@ -1171,3 +1171,11 @@ body.phone .gsearch{padding:12px 16px 6px}
 body.phone .gsearch input{font-size:18px;padding:12px 16px}
 /* Barnprofil: bara Filmer, Serier och Konto */
 body.kids .nav-item[data-sec="home"],body.kids .nav-item[data-sec="live"],body.kids .nav-item[data-sec="svc"],body.kids .nav-item[data-sec="quran"],body.kids .nav-item[data-sec="hot"],body.kids .nav-item[data-sec="search"],body.kids .ptab[data-sec="home"],body.kids .ptab[data-sec="live"]{display:none!important}
+/* Senast tittade: ta bort-läge på tv */
+.hrow .card.hedit .poster{display:flex;align-items:center;justify-content:center;background:#1b2440;border:2px dashed #3a4770}
+.hrow .card.hedit .ph{position:static;font-size:30px;font-weight:700;color:#f2efe8}
+.hediting .card:not(.hedit) .poster{position:relative}
+.hediting .card:not(.hedit) .poster:after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:72px;font-weight:700;color:#fff;background:rgba(160,20,30,.55)}
+/* Byt profil i menyn */
+#navprof .pbadge{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;margin-right:22px;font-size:18px;font-weight:700;color:#111;flex:none}
+#navprof span:last-child{white-space:nowrap}#navprof .pbadge{margin-right:18px}

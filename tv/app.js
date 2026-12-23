@@ -25,7 +25,7 @@ function _typeof(o) {
   /* Egen variant (t.ex. till en närstående): profiler, startsidans rader och reservservrar
      sparas i appen så att de finns kvar efter en vanlig uppdatering utan config. */
   (function () {
-    var VK = ['variant', 'profiles', 'picks', 'backupServers'];
+    var VK = ['variant', 'profiles', 'picks', 'backupServers', 'recentLive'];
     try {
       if (C.variant) {
         var o = {};
@@ -2264,7 +2264,7 @@ function _typeof(o) {
     } else if (act === 'more') {
       var mi = Detail.more[i];
       if (mi) openDetail(mi, Detail.moreKind || 'movie');
-    } else if (act === 'nextnow') NextUp.go();else if (act === 'nextcancel') NextUp.cancel(true);else if (act === 'guide') openGuide(S.live.list, liveHeader(), i);else if (act === 'archive') openArchive(S.live.list[i]);else if (act === 'gprog') Guide.activate(+el.getAttribute('data-r'), +el.getAttribute('data-k'));else if (act === 'aday') Archive.day(i);else if (act === 'aprog') Archive.play(i);else if (act === 'hitem') Home.activate(+el.getAttribute('data-r'), i);else if (act === 'close') {
+    } else if (act === 'nextnow') NextUp.go();else if (act === 'nextcancel') NextUp.cancel(true);else if (act === 'guide') openGuide(S.live.list, liveHeader(), i);else if (act === 'archive') openArchive(S.live.list[i]);else if (act === 'gprog') Guide.activate(+el.getAttribute('data-r'), +el.getAttribute('data-k'));else if (act === 'aday') Archive.day(i);else if (act === 'aprog') Archive.play(i);else if (act === 'hitem') Home.activate(+el.getAttribute('data-r'), i);else if (act === 'hedit') Home.toggleEdit(+el.getAttribute('data-r'));else if (act === 'close') {
       if (Detail.item) S.fwd.push({
         t: 'detail',
         item: Detail.item,
@@ -4587,11 +4587,11 @@ function _typeof(o) {
         return true;
       }
       if (k === K.LEFT || k === K.RW) {
-        video.currentTime = Math.max(0, video.currentTime - 10);
+        accelSeek(-1);
         return true;
       }
       if (k === K.RIGHT || k === K.FF) {
-        video.currentTime = video.currentTime + 10;
+        accelSeek(1);
         return true;
       }
       if (k === K.RED) {
@@ -4608,6 +4608,39 @@ function _typeof(o) {
   video.addEventListener('playing', function () {
     $('#spinner').classList.add('hidden');
   });
+  /* Snabbspolning som ökar: 10 s, sedan 20, 30 … (max 120) vid tryck i följd åt samma håll. */
+  var Accel = {
+    d: 0,
+    step: 0,
+    t: 0,
+    tot: 0
+  };
+  function accelStep(dir) {
+    var now = Date.now();
+    if (dir !== Accel.d || now - Accel.t > 1500) {
+      Accel.step = 0;
+      Accel.tot = 0;
+    }
+    Accel.step = Math.min(Accel.step + 10, 120);
+    Accel.d = dir;
+    Accel.t = now;
+    Accel.tot += Accel.step;
+    return dir * Accel.step;
+  }
+  function accelSeek(dir) {
+    var d = accelStep(dir);
+    video.currentTime = Math.max(0, (video.currentTime || 0) + d);
+    Player.seeked = true;
+    var f = $('#seekflash');
+    if (f) {
+      f.textContent = dir < 0 ? '‹‹ ' + Accel.tot + ' s' : Accel.tot + ' s ››';
+      f.className = (dir < 0 ? 'l' : 'r') + ' show';
+      clearTimeout(f.t);
+      f.t = setTimeout(function () {
+        f.className = '';
+      }, 1200);
+    }
+  }
   /* TV: avsnittslista i spelaren som på Netflix. Pil ned öppnar en rad med avsnittskort;
      vänster/höger väljer, upp/ned byter säsong, OK spelar, Tillbaka stänger. */
   var TvEps = {
@@ -4920,7 +4953,7 @@ function _typeof(o) {
       try {
         video.currentTime = ms / 1000;
       } catch (e) {}
-    } else if (!o.live && op === 3) video.currentTime = Math.max(0, video.currentTime - 10);else if (!o.live && op === 4) video.currentTime = video.currentTime + 10;
+    } else if (!o.live && op === 3) accelSeek(-1);else if (!o.live && op === 4) accelSeek(1);
     nativeState(true);
   };
   video.addEventListener('seeked', function () {
@@ -5043,7 +5076,7 @@ function _typeof(o) {
     if (!o.live && now - lastTap.t < 300 && Math.abs(x - lastTap.x) < w / 4 && (x < w / 3 || x > w * 2 / 3)) {
       clearTimeout(lastTap.tm);
       lastTap.t = 0;
-      var d = x < w / 3 ? -10 : 10;
+      var d = accelStep(x < w / 3 ? -1 : 1);
       video.currentTime = Math.max(0, video.currentTime + d);
       var f = $('#seekflash');
       f.textContent = d < 0 ? '‹‹ 10 s' : '10 s ››';
@@ -5085,7 +5118,7 @@ function _typeof(o) {
       return;
     }
     var p = b.getAttribute('data-p');
-    if (p === 'close') Player.stop(true);else if (p === 'pause') Player.togglePause();else if (p === 'rw') video.currentTime = Math.max(0, video.currentTime - 10);else if (p === 'ff') video.currentTime = video.currentTime + 10;else if (p === 'prev') Player.zap(-1);else if (p === 'next') Player.zap(1);else if (p === 'fav' && o.live) toggleFav('live', o.list[o.index]);else if (p === 'sub') Tracks.sub();else if (p === 'aud') Tracks.audio();else if (p === 'eps' && o.episodes) TvEps.show();else if (p === 'nextep' && o.episodes) TvEps.step(1);
+    if (p === 'close') Player.stop(true);else if (p === 'pause') Player.togglePause();else if (p === 'rw') accelSeek(-1);else if (p === 'ff') accelSeek(1);else if (p === 'prev') Player.zap(-1);else if (p === 'next') Player.zap(1);else if (p === 'fav' && o.live) toggleFav('live', o.list[o.index]);else if (p === 'sub') Tracks.sub();else if (p === 'aud') Tracks.audio();else if (p === 'eps' && o.episodes) TvEps.show();else if (p === 'nextep' && o.episodes) TvEps.step(1);
   });
   $('#player').addEventListener('wheel', function (e) {
     if (!Player.open) return;
@@ -5426,6 +5459,7 @@ function _typeof(o) {
     },
     nudge: function nudge(s) {
       if (!MOSD.vod()) return;
+      s = accelStep(s < 0 ? -1 : 1);
       MOSD.acc += s;
       clearTimeout(MOSD.accT);
       var r = $(s < 0 ? '#m-rl' : '#m-rr'),
@@ -8906,8 +8940,25 @@ function _typeof(o) {
       } catch (e) {}
       var p = Profile.cur(),
         b = $('.brand');
+      Profile.navItem(p);
       if (b && p) b.innerHTML = 'Askar TV <span class="pbadge" style="background:' + p.color + '">' + esc(p.name.charAt(0)) + '</span>';
       Profile.fab();
+    },
+    // TV: "Byt profil" i menyn till vänster, ovanför Konto
+    navItem: function navItem(p) {
+      if (IS_PHONE || PROFILES.length < 2) return;
+      var n = $('#navprof');
+      if (!n) {
+        var acc = $('.nav-item[data-sec="account"]');
+        if (!acc) return;
+        n = document.createElement('div');
+        n.id = 'navprof';
+        n.className = 'nav-item focusable';
+        n.setAttribute('tabindex', '-1');
+        n.setAttribute('data-act', 'switchprof');
+        acc.parentNode.insertBefore(n, acc);
+      }
+      n.innerHTML = '<span class="pbadge" style="background:' + (p ? p.color : '#888') + '">' + esc(p ? p.name.charAt(0) : '?') + '</span><span>Byt profil</span>';
     },
     cur: function cur() {
       for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i].id === profile) return PROFILES[i];
@@ -9155,7 +9206,13 @@ function _typeof(o) {
       var rows = [],
         svcs = Svc.list() || [];
       var hist = histAll().map(histItem);
-      var lh = []; // Live-tv visas inte i Senast tittade
+      // Live-tv visas inte i Senast tittade, om inte varianten vill det (recentLive)
+      var lh = C.recentLive ? (lsGet('iptv_livehist', []) || []).map(function (x) {
+        var o = {};
+        for (var q in x) o[q] = x[q];
+        o._live = 1;
+        return o;
+      }) : [];
       var recent = hist.concat(lh).sort(function (x, y) {
         return (y._resume && y._resume.t || y.t || 0) - (x._resume && x._resume.t || x.t || 0);
       });
@@ -9291,10 +9348,12 @@ function _typeof(o) {
         if (r.t10) return '<h3>' + esc(r.label) + '</h3><div class="hrow sx t10" id="hrow-' + ri + '" data-group="hrow-' + ri + '">' + r.items.slice(0, 10).map(function (s, j) {
           return cardHtml(s, j, 'hitem', null, ri < 3, null).replace('data-act="hitem"', 'data-act="hitem" data-r="' + ri + '"').replace('class="card ', 'class="card t10card ').replace('<div class="poster">', '<span class="t10n">' + (j + 1) + '</span><div class="poster">');
         }).join('') + '</div>';
-        return '<h3>' + esc(r.label) + '</h3><div class="hrow sx' + (r.kind === 'svc' ? ' srow2' : '') + '" id="hrow-' + ri + '" data-group="hrow-' + ri + '">' + (r.kind === 'svc' ? Svc.tiles(r.items, ri) : r.items.slice(0, r.max || 15).map(function (s, j) {
+        var rec = r.label === 'Senast tittade' && !IS_PHONE,
+          ed = rec && Home.edit;
+        return '<h3>' + esc(r.label) + (ed ? ' – välj det du vill ta bort' : '') + '</h3><div class="hrow sx' + (r.kind === 'svc' ? ' srow2' : '') + (ed ? ' hediting' : '') + '" id="hrow-' + ri + '" data-group="hrow-' + ri + '">' + (r.kind === 'svc' ? Svc.tiles(r.items, ri) : r.items.slice(0, r.max || 15).map(function (s, j) {
           if (s._live) return '<div class="card livecard focusable" tabindex="-1" data-act="hitem" data-r="' + ri + '" data-i="' + j + '"><div class="poster">' + '<div class="ph">' + esc(s.name) + '</div>' + img(s.stream_icon, j, ri < 3) + '<span class="livetag">LIVE</span></div><div class="cap">' + esc(s.name) + '</div></div>';
           return cardHtml(s, j, 'hitem', null, ri < 3 && j < 7, null).replace('data-act="hitem"', 'data-act="hitem" data-r="' + ri + '"');
-        }).join('')) + '</div>';
+        }).join('') + (rec ? '<div class="card hedit focusable" tabindex="-1" data-act="hedit" data-r="' + ri + '"><div class="poster"><div class="ph">' + (ed ? '✓ Klar' : '✕ Ta bort') + '</div></div><div class="cap">' + (ed ? 'Klar' : 'Ta bort titlar') + '</div></div>' : '')) + '</div>';
       }).join('') : '<div class="empty">' + esc(emptyText) + '</div>') + '</div>';
     },
     // Rita om utan att flytta användaren: i menyn, tom sida, eller på Senast tittade (raden ovanför den nya).
@@ -9306,10 +9365,41 @@ function _typeof(o) {
       var row = Home.rows[r];
       return row && row.items[i];
     },
+    edit: false,
+    // TV: "Ta bort" sist i Senast tittade slår på läget där OK tar bort en titel.
+    toggleEdit: function toggleEdit(r) {
+      Home.edit = !Home.edit;
+      Home.redrawAt(r, -1);
+    },
+    redrawAt: function redrawAt(r, i) {
+      Home.render();
+      setTimeout(function () {
+        var row = $('#hrow-' + r);
+        if (!row) row = $('#hrow-0');
+        var cs = row ? row.querySelectorAll('.focusable') : [];
+        if (cs.length) focusEl(i < 0 ? cs[cs.length - 1] : cs[Math.min(i, cs.length - 1)]);
+      }, 50);
+    },
+    removeRecent: function removeRecent(r, i) {
+      var s = Home.item(r, i);
+      if (!s) return;
+      if (s._live) {
+        lsSet('iptv_livehist', (lsGet('iptv_livehist', []) || []).filter(function (x) {
+          return x.stream_id != s.stream_id;
+        }));
+      } else histRemove(s._kind, s._kind === 'movie' ? s.stream_id : s.series_id);
+      toast('Borttagen från Senast tittade');
+      if (!histAll().length && !(C.recentLive && (lsGet('iptv_livehist', []) || []).length)) Home.edit = false;
+      Home.redrawAt(r, i);
+    },
     activate: function activate(r, i) {
       var row = Home.rows[r],
         s = Home.item(r, i);
       if (!s) return;
+      if (Home.edit && row.label === 'Senast tittade') {
+        Home.removeRecent(r, i);
+        return;
+      }
       if (s._live) {
         var chans = row.items.filter(function (x) {
           return x._live;
@@ -9487,7 +9577,7 @@ function _typeof(o) {
     }
   };
   /* "Nytt i versionen": visas en gång efter varje uppdatering (Android). */
-  var NEWS = [['4.64.0', ['Större sökruta i tjänsterna och i Filmer/Serier', 'Stöd för egna profiler och barnprofil (bara barnfilmer och barnserier)']], ['4.63.2', ['Sport: ny grupp Svensk hockey överst med TV4 Hockey och SHL-, Allsvenskan- och Hockeyettan-matcher', 'Fungerar även på Samsung-tv (Tizen)']], ['4.63.1', ['Livligare uppläsning: rösterna läser i Googles naturliga tempo och med bättre satsmelodi', 'Nytt läge i Koranen: Bara svenska (ljudbok) – översättningen läses i hela stycken med naturligt flyt']], ['4.63.0', ['Nya röster i Koranen: Zubenelgenubi, Algieba och Zephyr (plus Leda) – lugnt, normalt tempo']], ['4.62.6', ['Raderna på startskärmen (Money Talks, Kuwaitiska och Irakiska serier m.fl.) visas nu snabbare – var och en så fort den är klar']], ['4.62.5', ['Ny rad på startskärmen: Irakiska serier – 10 klassiker och nya favoriter']], ['4.62.4', ['Ny rad på startskärmen: Kuwaitiska serier – 10 klassiker och nyare favoriter']], ['4.62.3', ['Ny rad på startskärmen: فاصل من اللحظات اللذيذة']], ['4.62.2', ['Ny rad på startskärmen: Money Talks (1997)']], ['4.62.1', ['Röstprovet använder nu Gemini API – lägg in en Gemini-nyckel från aistudio.google.com i Röstprov']], ['4.62.0', ['Koranen har fått en enklare och tydligare startsida: stora knappar för Du\'a och Lär dig be, och surorna med nummer och svensk betydelse', 'Nytt: Röstprov – lyssna på Googles mest mänskliga röster och välj upp till 6. Koranen → ⚙ → Röstprov']], ['4.61.0', ['Upprepa som i Spotify: av, upprepa suran eller upprepa versen (bra för memorering)', 'Lägg suror i kö med ＋ i listan – de spelas efter varandra', 'Rättat: "(s)" efter Profetens namn läses nu "frid vare med honom", inte bokstaven S']], ['4.60.0', ['Ny rad på startsidan: Black Crows (serien غرابيب سود) om den finns hos din leverantör. Fler titlar kan läggas till i config.js under picks']], ['4.59.0', ['Nytt: Lär dig be – bönen steg för steg (shia) och wudu, med animerad figur, arabiska, uttal, svenska och uppläsning']], ['4.58.0', ["Svensk översättning under alla långa du'a (Kumayl, Nudba, Tawassul, Ziyarat Ashura, al-ʿAhd och al-Sabah)", "Välj visning i du'a: allt, bara arabiska eller uttal + svenska – uppläsningen följer valet", "Tryck på du'a-spelaren längst ner för att öppna den i helskärm", 'Rösterna är alltid gratis, och telefonens egen röst tar över (även på arabiska) när gratisdelen är slut']], ['4.57.0', ["Du'a kan läsas upp som Koranen: tryck ▶ Lyssna eller på ett stycke", 'Uttal med svenska bokstäver under varje stycke, t.ex. "Allahomma salli \'ala Mohammad"']], ['4.56.0', ['Ny helskärmsspelare för Koranen: färg efter suran, hela versen syns och går att scrolla, grön spelaknapp', 'Den vita markeringsrutan visas inte längre på telefonen']], ['4.55.0', ["Du'a Kumayl, Tawassul, Nudba, Ziyarat Ashura, al-ʿAhd och al-Sabah finns nu i appen med hela den arabiska texten ur Mafatih al-Jinan"]], ['4.54.0', ['Koranen har fått en ny startsida i Spotify-stil med omslag, snabbval och miniplayer', 'Fyra nya, mer levande svenska röster: Sulafat, Aoede, Achird och Charon – och renare ljud utan brus', 'Håll inne på högra sidan av videon för att spola fram 2x, 3x och 5x', 'Appen vrider sig efter hur du håller telefonen, Lås-knappen låser rotationen', 'Låsskärmen och notisen: snygg spelare med omslag och rena titlar (t.ex. S5 · E9 · Bad Choice Road)', 'Bild-i-bild har knappar för −10 s, spela/paus och +10 s']], ['4.53.0', ['Koranen på låsskärmen som i Spotify: omslag, läsarens namn, spela/paus och föregående/nästa vers', 'Rättat: kontrollerna på låsskärmen och bakgrundsuppspelningen fungerade inte sedan 4.36']], ['4.52.0', ['Fortsätt lyssna på Koranen direkt från startsidan', 'Spela-knappen finns kvar på låsskärmen efter att du stoppat – tryck så fortsätter du där du slutade']], ['4.51.0', ['Koranen: bara två svenska röster – Leda (kvinna) och Algieba (man)']], ['4.49.0', ['Tydligt besked när någon annan tittar på kontot', 'Påminnelse när abonnemanget snart går ut', 'Reservserver används automatiskt om huvudservern inte svarar']], ['4.48.0', ['Koranen: Lugnt läge – stor text i helskärm, perfekt på TV:n']], ['4.47.0', ["Du'a och ziyarat med räknare för Tasbih al-Zahra"]], ['4.46.0', ['Trailer i detaljvyn', 'Koranen: fortsätt där du slutade', 'Sovtimer upp till 3 timmar', 'Koranen finns i appen och sparas i telefonen på wifi']]];
+  var NEWS = [['4.64.1', ['Ta bort titlar från Senast tittade på tv:n (Ta bort sist i raden)', 'Byt profil direkt i menyn till vänster', 'Snabbspolning som ökar: 10 s, sedan 20, 30 … när du trycker flera gånger i följd']], ['4.64.0', ['Större sökruta i tjänsterna och i Filmer/Serier', 'Stöd för egna profiler och barnprofil (bara barnfilmer och barnserier)']], ['4.63.2', ['Sport: ny grupp Svensk hockey överst med TV4 Hockey och SHL-, Allsvenskan- och Hockeyettan-matcher', 'Fungerar även på Samsung-tv (Tizen)']], ['4.63.1', ['Livligare uppläsning: rösterna läser i Googles naturliga tempo och med bättre satsmelodi', 'Nytt läge i Koranen: Bara svenska (ljudbok) – översättningen läses i hela stycken med naturligt flyt']], ['4.63.0', ['Nya röster i Koranen: Zubenelgenubi, Algieba och Zephyr (plus Leda) – lugnt, normalt tempo']], ['4.62.6', ['Raderna på startskärmen (Money Talks, Kuwaitiska och Irakiska serier m.fl.) visas nu snabbare – var och en så fort den är klar']], ['4.62.5', ['Ny rad på startskärmen: Irakiska serier – 10 klassiker och nya favoriter']], ['4.62.4', ['Ny rad på startskärmen: Kuwaitiska serier – 10 klassiker och nyare favoriter']], ['4.62.3', ['Ny rad på startskärmen: فاصل من اللحظات اللذيذة']], ['4.62.2', ['Ny rad på startskärmen: Money Talks (1997)']], ['4.62.1', ['Röstprovet använder nu Gemini API – lägg in en Gemini-nyckel från aistudio.google.com i Röstprov']], ['4.62.0', ['Koranen har fått en enklare och tydligare startsida: stora knappar för Du\'a och Lär dig be, och surorna med nummer och svensk betydelse', 'Nytt: Röstprov – lyssna på Googles mest mänskliga röster och välj upp till 6. Koranen → ⚙ → Röstprov']], ['4.61.0', ['Upprepa som i Spotify: av, upprepa suran eller upprepa versen (bra för memorering)', 'Lägg suror i kö med ＋ i listan – de spelas efter varandra', 'Rättat: "(s)" efter Profetens namn läses nu "frid vare med honom", inte bokstaven S']], ['4.60.0', ['Ny rad på startsidan: Black Crows (serien غرابيب سود) om den finns hos din leverantör. Fler titlar kan läggas till i config.js under picks']], ['4.59.0', ['Nytt: Lär dig be – bönen steg för steg (shia) och wudu, med animerad figur, arabiska, uttal, svenska och uppläsning']], ['4.58.0', ["Svensk översättning under alla långa du'a (Kumayl, Nudba, Tawassul, Ziyarat Ashura, al-ʿAhd och al-Sabah)", "Välj visning i du'a: allt, bara arabiska eller uttal + svenska – uppläsningen följer valet", "Tryck på du'a-spelaren längst ner för att öppna den i helskärm", 'Rösterna är alltid gratis, och telefonens egen röst tar över (även på arabiska) när gratisdelen är slut']], ['4.57.0', ["Du'a kan läsas upp som Koranen: tryck ▶ Lyssna eller på ett stycke", 'Uttal med svenska bokstäver under varje stycke, t.ex. "Allahomma salli \'ala Mohammad"']], ['4.56.0', ['Ny helskärmsspelare för Koranen: färg efter suran, hela versen syns och går att scrolla, grön spelaknapp', 'Den vita markeringsrutan visas inte längre på telefonen']], ['4.55.0', ["Du'a Kumayl, Tawassul, Nudba, Ziyarat Ashura, al-ʿAhd och al-Sabah finns nu i appen med hela den arabiska texten ur Mafatih al-Jinan"]], ['4.54.0', ['Koranen har fått en ny startsida i Spotify-stil med omslag, snabbval och miniplayer', 'Fyra nya, mer levande svenska röster: Sulafat, Aoede, Achird och Charon – och renare ljud utan brus', 'Håll inne på högra sidan av videon för att spola fram 2x, 3x och 5x', 'Appen vrider sig efter hur du håller telefonen, Lås-knappen låser rotationen', 'Låsskärmen och notisen: snygg spelare med omslag och rena titlar (t.ex. S5 · E9 · Bad Choice Road)', 'Bild-i-bild har knappar för −10 s, spela/paus och +10 s']], ['4.53.0', ['Koranen på låsskärmen som i Spotify: omslag, läsarens namn, spela/paus och föregående/nästa vers', 'Rättat: kontrollerna på låsskärmen och bakgrundsuppspelningen fungerade inte sedan 4.36']], ['4.52.0', ['Fortsätt lyssna på Koranen direkt från startsidan', 'Spela-knappen finns kvar på låsskärmen efter att du stoppat – tryck så fortsätter du där du slutade']], ['4.51.0', ['Koranen: bara två svenska röster – Leda (kvinna) och Algieba (man)']], ['4.49.0', ['Tydligt besked när någon annan tittar på kontot', 'Påminnelse när abonnemanget snart går ut', 'Reservserver används automatiskt om huvudservern inte svarar']], ['4.48.0', ['Koranen: Lugnt läge – stor text i helskärm, perfekt på TV:n']], ['4.47.0', ["Du'a och ziyarat med räknare för Tasbih al-Zahra"]], ['4.46.0', ['Trailer i detaljvyn', 'Koranen: fortsätt där du slutade', 'Sovtimer upp till 3 timmar', 'Koranen finns i appen och sparas i telefonen på wifi']]];
   function showNews() {
     var v = window.APK_V;
     if (!v) return;
