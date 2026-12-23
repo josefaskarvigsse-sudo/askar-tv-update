@@ -1163,3 +1163,11 @@ body.phone .q2-go:focus{background:rgba(255,255,255,.12);color:inherit}
 .qp-key input{flex:1;min-width:0;font-size:24px;padding:16px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:#0c1828;color:#fff}
 .qp-key .btn{margin:0;flex:none}
 .qp-hint{font-size:22px!important;color:#9fb0c8!important}
+/* Sökrutor i tjänster och bibliotek: stora och läsbara på tv */
+.gsearch{padding:18px 60px 10px}
+.gsearch input{width:100%;max-width:1000px;box-sizing:border-box;font:inherit;font-size:32px;padding:18px 24px;border-radius:14px;border:2px solid #2b3658;background:#18203a;color:#f2efe8;outline:none}
+.gsearch input:focus{border-color:#f2efe8}
+body.phone .gsearch{padding:12px 16px 6px}
+body.phone .gsearch input{font-size:18px;padding:12px 16px}
+/* Barnprofil: bara Filmer, Serier och Konto */
+body.kids .nav-item[data-sec="home"],body.kids .nav-item[data-sec="live"],body.kids .nav-item[data-sec="svc"],body.kids .nav-item[data-sec="quran"],body.kids .nav-item[data-sec="hot"],body.kids .nav-item[data-sec="search"],body.kids .ptab[data-sec="home"],body.kids .ptab[data-sec="live"]{display:none!important}

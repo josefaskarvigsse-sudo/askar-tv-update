@@ -22,6 +22,25 @@ function _typeof(o) {
     return null;
   };
   var C = window.IPTV_CONFIG || {};
+  /* Egen variant (t.ex. till en närstående): profiler, startsidans rader och reservservrar
+     sparas i appen så att de finns kvar efter en vanlig uppdatering utan config. */
+  (function () {
+    var VK = ['variant', 'profiles', 'picks', 'backupServers'];
+    try {
+      if (C.variant) {
+        var o = {};
+        VK.forEach(function (k) {
+          if (C[k] !== undefined) o[k] = C[k];
+        });
+        localStorage.setItem('iptv_variant', JSON.stringify(o));
+      } else {
+        var v = JSON.parse(localStorage.getItem('iptv_variant') || 'null');
+        if (v && v.variant) VK.forEach(function (k) {
+          if (v[k] !== undefined) C[k] = v[k];
+        });
+      }
+    } catch (e) {}
+  })();
   var K = {
     LEFT: 37,
     UP: 38,
@@ -91,7 +110,7 @@ function _typeof(o) {
     iptv_seen: 1,
     iptv_recs: 1
   };
-  var PROFILES = [{
+  var PROFILES = Array.isArray(C.profiles) && C.profiles.length ? C.profiles : [{
     id: 'josef',
     name: 'Josef',
     color: '#f5b041'
@@ -101,6 +120,12 @@ function _typeof(o) {
     color: '#e86aa8'
   }];
   var profile = null;
+  /* Barnprofil (kids: true i config.js): bara barnkategorier i Filmer och Serier. */
+  var KIDS_RE = /kids|kid's|\bbarn|child|junior|cartoon|animation|animated|animerad|disney|pixar|dreamworks|family|famil|nickelodeon|\bnick\b|أطفال|اطفال|كرتون|رسوم|طفل/i;
+  function kidsOn() {
+    for (var i = 0; i < PROFILES.length; i++) if (PROFILES[i].id === profile) return !!PROFILES[i].kids;
+    return false;
+  }
   function pk(k) {
     return PER[k] && profile ? 'p_' + profile + '_' + k : k;
   }
@@ -2298,8 +2323,9 @@ function _typeof(o) {
     restartApp();
   }
   function showSection(sec, moveFocus) {
+    if (kidsOn() && !/^(movie|series|account|mylist|dl)$/.test(sec)) sec = 'movie';
     try {
-      document.body.setAttribute('data-sec', arguments[0]);
+      document.body.setAttribute('data-sec', sec);
     } catch (e) {}
     if (S.section !== sec) {
       var t0 = Perf.on ? performance.now() : 0;
@@ -2821,7 +2847,7 @@ function _typeof(o) {
         return res[k];
       });
       var cats = (res || []).filter(function (c) {
-        return c && c.category_name && !anyMatch(HIDE, c.category_name);
+        return c && c.category_name && !anyMatch(HIDE, c.category_name) && (!kidsOn() || KIDS_RE.test(c.category_name));
       });
       L.cats = cats;
       L.okCat = {};
@@ -2853,7 +2879,7 @@ function _typeof(o) {
         type: 'new',
         label: 'Nytt'
       });
-      (Svc.list() || []).forEach(function (sv) {
+      if (!kidsOn()) (Svc.list() || []).forEach(function (sv) {
         if (sv[L.kind].length) chips.push({
           type: 'svc',
           label: sv.name,
@@ -8875,6 +8901,9 @@ function _typeof(o) {
       try {
         sessionStorage.setItem('iptv_profile', id);
       } catch (e) {}
+      try {
+        document.body.classList.toggle('kids', kidsOn());
+      } catch (e) {}
       var p = Profile.cur(),
         b = $('.brand');
       if (b && p) b.innerHTML = 'Askar TV <span class="pbadge" style="background:' + p.color + '">' + esc(p.name.charAt(0)) + '</span>';
@@ -9038,7 +9067,7 @@ function _typeof(o) {
     busy: false,
     done: false,
     defs: function defs() {
-      return C.picks && C.picks.length ? C.picks : [{
+      return Array.isArray(C.picks) ? C.picks : [{
         label: 'Black Crows',
         kind: 'both',
         terms: ['black crows', 'غرابيب سود', 'gharabeeb', 'ghrabib soud', 'crows']
@@ -9458,7 +9487,7 @@ function _typeof(o) {
     }
   };
   /* "Nytt i versionen": visas en gång efter varje uppdatering (Android). */
-  var NEWS = [['4.63.2', ['Sport: ny grupp Svensk hockey överst med TV4 Hockey och SHL-, Allsvenskan- och Hockeyettan-matcher', 'Fungerar även på Samsung-tv (Tizen)']], ['4.63.1', ['Livligare uppläsning: rösterna läser i Googles naturliga tempo och med bättre satsmelodi', 'Nytt läge i Koranen: Bara svenska (ljudbok) – översättningen läses i hela stycken med naturligt flyt']], ['4.63.0', ['Nya röster i Koranen: Zubenelgenubi, Algieba och Zephyr (plus Leda) – lugnt, normalt tempo']], ['4.62.6', ['Raderna på startskärmen (Money Talks, Kuwaitiska och Irakiska serier m.fl.) visas nu snabbare – var och en så fort den är klar']], ['4.62.5', ['Ny rad på startskärmen: Irakiska serier – 10 klassiker och nya favoriter']], ['4.62.4', ['Ny rad på startskärmen: Kuwaitiska serier – 10 klassiker och nyare favoriter']], ['4.62.3', ['Ny rad på startskärmen: فاصل من اللحظات اللذيذة']], ['4.62.2', ['Ny rad på startskärmen: Money Talks (1997)']], ['4.62.1', ['Röstprovet använder nu Gemini API – lägg in en Gemini-nyckel från aistudio.google.com i Röstprov']], ['4.62.0', ['Koranen har fått en enklare och tydligare startsida: stora knappar för Du\'a och Lär dig be, och surorna med nummer och svensk betydelse', 'Nytt: Röstprov – lyssna på Googles mest mänskliga röster och välj upp till 6. Koranen → ⚙ → Röstprov']], ['4.61.0', ['Upprepa som i Spotify: av, upprepa suran eller upprepa versen (bra för memorering)', 'Lägg suror i kö med ＋ i listan – de spelas efter varandra', 'Rättat: "(s)" efter Profetens namn läses nu "frid vare med honom", inte bokstaven S']], ['4.60.0', ['Ny rad på startsidan: Black Crows (serien غرابيب سود) om den finns hos din leverantör. Fler titlar kan läggas till i config.js under picks']], ['4.59.0', ['Nytt: Lär dig be – bönen steg för steg (shia) och wudu, med animerad figur, arabiska, uttal, svenska och uppläsning']], ['4.58.0', ["Svensk översättning under alla långa du'a (Kumayl, Nudba, Tawassul, Ziyarat Ashura, al-ʿAhd och al-Sabah)", "Välj visning i du'a: allt, bara arabiska eller uttal + svenska – uppläsningen följer valet", "Tryck på du'a-spelaren längst ner för att öppna den i helskärm", 'Rösterna är alltid gratis, och telefonens egen röst tar över (även på arabiska) när gratisdelen är slut']], ['4.57.0', ["Du'a kan läsas upp som Koranen: tryck ▶ Lyssna eller på ett stycke", 'Uttal med svenska bokstäver under varje stycke, t.ex. "Allahomma salli \'ala Mohammad"']], ['4.56.0', ['Ny helskärmsspelare för Koranen: färg efter suran, hela versen syns och går att scrolla, grön spelaknapp', 'Den vita markeringsrutan visas inte längre på telefonen']], ['4.55.0', ["Du'a Kumayl, Tawassul, Nudba, Ziyarat Ashura, al-ʿAhd och al-Sabah finns nu i appen med hela den arabiska texten ur Mafatih al-Jinan"]], ['4.54.0', ['Koranen har fått en ny startsida i Spotify-stil med omslag, snabbval och miniplayer', 'Fyra nya, mer levande svenska röster: Sulafat, Aoede, Achird och Charon – och renare ljud utan brus', 'Håll inne på högra sidan av videon för att spola fram 2x, 3x och 5x', 'Appen vrider sig efter hur du håller telefonen, Lås-knappen låser rotationen', 'Låsskärmen och notisen: snygg spelare med omslag och rena titlar (t.ex. S5 · E9 · Bad Choice Road)', 'Bild-i-bild har knappar för −10 s, spela/paus och +10 s']], ['4.53.0', ['Koranen på låsskärmen som i Spotify: omslag, läsarens namn, spela/paus och föregående/nästa vers', 'Rättat: kontrollerna på låsskärmen och bakgrundsuppspelningen fungerade inte sedan 4.36']], ['4.52.0', ['Fortsätt lyssna på Koranen direkt från startsidan', 'Spela-knappen finns kvar på låsskärmen efter att du stoppat – tryck så fortsätter du där du slutade']], ['4.51.0', ['Koranen: bara två svenska röster – Leda (kvinna) och Algieba (man)']], ['4.49.0', ['Tydligt besked när någon annan tittar på kontot', 'Påminnelse när abonnemanget snart går ut', 'Reservserver används automatiskt om huvudservern inte svarar']], ['4.48.0', ['Koranen: Lugnt läge – stor text i helskärm, perfekt på TV:n']], ['4.47.0', ["Du'a och ziyarat med räknare för Tasbih al-Zahra"]], ['4.46.0', ['Trailer i detaljvyn', 'Koranen: fortsätt där du slutade', 'Sovtimer upp till 3 timmar', 'Koranen finns i appen och sparas i telefonen på wifi']]];
+  var NEWS = [['4.64.0', ['Större sökruta i tjänsterna och i Filmer/Serier', 'Stöd för egna profiler och barnprofil (bara barnfilmer och barnserier)']], ['4.63.2', ['Sport: ny grupp Svensk hockey överst med TV4 Hockey och SHL-, Allsvenskan- och Hockeyettan-matcher', 'Fungerar även på Samsung-tv (Tizen)']], ['4.63.1', ['Livligare uppläsning: rösterna läser i Googles naturliga tempo och med bättre satsmelodi', 'Nytt läge i Koranen: Bara svenska (ljudbok) – översättningen läses i hela stycken med naturligt flyt']], ['4.63.0', ['Nya röster i Koranen: Zubenelgenubi, Algieba och Zephyr (plus Leda) – lugnt, normalt tempo']], ['4.62.6', ['Raderna på startskärmen (Money Talks, Kuwaitiska och Irakiska serier m.fl.) visas nu snabbare – var och en så fort den är klar']], ['4.62.5', ['Ny rad på startskärmen: Irakiska serier – 10 klassiker och nya favoriter']], ['4.62.4', ['Ny rad på startskärmen: Kuwaitiska serier – 10 klassiker och nyare favoriter']], ['4.62.3', ['Ny rad på startskärmen: فاصل من اللحظات اللذيذة']], ['4.62.2', ['Ny rad på startskärmen: Money Talks (1997)']], ['4.62.1', ['Röstprovet använder nu Gemini API – lägg in en Gemini-nyckel från aistudio.google.com i Röstprov']], ['4.62.0', ['Koranen har fått en enklare och tydligare startsida: stora knappar för Du\'a och Lär dig be, och surorna med nummer och svensk betydelse', 'Nytt: Röstprov – lyssna på Googles mest mänskliga röster och välj upp till 6. Koranen → ⚙ → Röstprov']], ['4.61.0', ['Upprepa som i Spotify: av, upprepa suran eller upprepa versen (bra för memorering)', 'Lägg suror i kö med ＋ i listan – de spelas efter varandra', 'Rättat: "(s)" efter Profetens namn läses nu "frid vare med honom", inte bokstaven S']], ['4.60.0', ['Ny rad på startsidan: Black Crows (serien غرابيب سود) om den finns hos din leverantör. Fler titlar kan läggas till i config.js under picks']], ['4.59.0', ['Nytt: Lär dig be – bönen steg för steg (shia) och wudu, med animerad figur, arabiska, uttal, svenska och uppläsning']], ['4.58.0', ["Svensk översättning under alla långa du'a (Kumayl, Nudba, Tawassul, Ziyarat Ashura, al-ʿAhd och al-Sabah)", "Välj visning i du'a: allt, bara arabiska eller uttal + svenska – uppläsningen följer valet", "Tryck på du'a-spelaren längst ner för att öppna den i helskärm", 'Rösterna är alltid gratis, och telefonens egen röst tar över (även på arabiska) när gratisdelen är slut']], ['4.57.0', ["Du'a kan läsas upp som Koranen: tryck ▶ Lyssna eller på ett stycke", 'Uttal med svenska bokstäver under varje stycke, t.ex. "Allahomma salli \'ala Mohammad"']], ['4.56.0', ['Ny helskärmsspelare för Koranen: färg efter suran, hela versen syns och går att scrolla, grön spelaknapp', 'Den vita markeringsrutan visas inte längre på telefonen']], ['4.55.0', ["Du'a Kumayl, Tawassul, Nudba, Ziyarat Ashura, al-ʿAhd och al-Sabah finns nu i appen med hela den arabiska texten ur Mafatih al-Jinan"]], ['4.54.0', ['Koranen har fått en ny startsida i Spotify-stil med omslag, snabbval och miniplayer', 'Fyra nya, mer levande svenska röster: Sulafat, Aoede, Achird och Charon – och renare ljud utan brus', 'Håll inne på högra sidan av videon för att spola fram 2x, 3x och 5x', 'Appen vrider sig efter hur du håller telefonen, Lås-knappen låser rotationen', 'Låsskärmen och notisen: snygg spelare med omslag och rena titlar (t.ex. S5 · E9 · Bad Choice Road)', 'Bild-i-bild har knappar för −10 s, spela/paus och +10 s']], ['4.53.0', ['Koranen på låsskärmen som i Spotify: omslag, läsarens namn, spela/paus och föregående/nästa vers', 'Rättat: kontrollerna på låsskärmen och bakgrundsuppspelningen fungerade inte sedan 4.36']], ['4.52.0', ['Fortsätt lyssna på Koranen direkt från startsidan', 'Spela-knappen finns kvar på låsskärmen efter att du stoppat – tryck så fortsätter du där du slutade']], ['4.51.0', ['Koranen: bara två svenska röster – Leda (kvinna) och Algieba (man)']], ['4.49.0', ['Tydligt besked när någon annan tittar på kontot', 'Påminnelse när abonnemanget snart går ut', 'Reservserver används automatiskt om huvudservern inte svarar']], ['4.48.0', ['Koranen: Lugnt läge – stor text i helskärm, perfekt på TV:n']], ['4.47.0', ["Du'a och ziyarat med räknare för Tasbih al-Zahra"]], ['4.46.0', ['Trailer i detaljvyn', 'Koranen: fortsätt där du slutade', 'Sovtimer upp till 3 timmar', 'Koranen finns i appen och sparas i telefonen på wifi']]];
   function showNews() {
     var v = window.APK_V;
     if (!v) return;
