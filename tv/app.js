@@ -4177,6 +4177,36 @@ function _typeof(o) {
       d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#000';
       d.innerHTML = '<iframe src="https://www.youtube.com/embed/' + encodeURIComponent(id) + '?autoplay=1&rel=0&playsinline=1" style="width:100%;height:100%;border:0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>' + '<div style="position:absolute;top:24px;right:36px;color:#fff;font-size:24px;opacity:.7">Tillbaka = stäng</div>';
       document.body.appendChild(d);
+      // Fokus stannar i appen (inte i YouTube-rutan) så att Tillbaka alltid fungerar.
+      var fr = d.querySelector('iframe');
+      fr.setAttribute('tabindex', '-1');
+      d.setAttribute('tabindex', '-1');
+      var keep = function keep() {
+        if ($('#ytov')) {
+          try {
+            window.focus();
+            d.focus();
+          } catch (e) {}
+        }
+      };
+      fr.onload = function () {
+        setTimeout(keep, 300);
+      };
+      setTimeout(keep, 300);
+      if (!Trailer.blurOn) {
+        Trailer.blurOn = true;
+        window.addEventListener('blur', function () {
+          setTimeout(function () {
+            var o = $('#ytov');
+            if (o) {
+              try {
+                window.focus();
+                o.focus();
+              } catch (e) {}
+            }
+          }, 50);
+        });
+      }
       if (!Trailer.keyOn) {
         Trailer.keyOn = true;
         window.addEventListener('keydown', function (e) {
