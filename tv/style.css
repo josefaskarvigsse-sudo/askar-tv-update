@@ -1179,3 +1179,9 @@ body.kids .nav-item[data-sec="home"],body.kids .nav-item[data-sec="live"],body.k
 /* Byt profil i menyn */
 #navprof .pbadge{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;margin-right:22px;font-size:18px;font-weight:700;color:#111;flex:none}
 #navprof span:last-child{white-space:nowrap}#navprof .pbadge{margin-right:18px}
+/* Samsung-tv: lättare grafik för bättre fart */
+body.tizen *,body.tizen *:before,body.tizen *:after{transition:none!important;animation-duration:0s!important;animation-delay:0s!important;scroll-behavior:auto!important}
+body.tizen *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+body.tizen .card .poster,body.tizen .card:focus .poster{box-shadow:none!important}
+body.tizen .card:focus .poster{outline:5px solid #f2efe8;outline-offset:0}
+body.tizen .spinner,body.tizen #spinner *{animation-duration:1s!important}
