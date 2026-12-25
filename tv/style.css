@@ -257,7 +257,7 @@ body.mouse .gp:hover{background:#2c3a66}
 body.lite *{-webkit-transition:none!important;transition:none!important}
 body.lite #sidebar{background:#0a0f1c}
 body.lite .hero{height:300px;padding-top:56px}
-body.lite .hero-bg,body.lite .hero::after,body.lite .det-bg{display:none}
+body.lite .hero-bg,body.lite .hero::after{display:none}
 body.lite .card:focus,body.lite.mouse .card:hover{-webkit-transform:none;transform:none}
 body.lite .card:focus .poster{box-shadow:none;outline:5px solid #f2efe8}
 body.lite.mouse .card:hover .poster{box-shadow:none;outline:4px solid rgba(242,239,232,.7)}
@@ -1185,3 +1185,16 @@ body.tizen *{backdrop-filter:none!important;-webkit-backdrop-filter:none!importa
 body.tizen .card .poster,body.tizen .card:focus .poster{box-shadow:none!important}
 body.tizen .card:focus .poster{outline:5px solid #f2efe8;outline-offset:0}
 body.tizen .spinner,body.tizen #spinner *{animation-duration:1s!important}
+/* Startsidan: platshållare medan den hämtas */
+.sk{padding-top:10px}
+.sk-h{height:22px;border-radius:6px;background:#1a2238;margin:26px 0 14px}
+.sk-row{display:flex;gap:18px;overflow:hidden}
+.sk-card{flex:none;width:200px;height:300px;border-radius:10px;background:linear-gradient(90deg,#161d31 0%,#1f2842 50%,#161d31 100%);background-size:200% 100%;animation:skp 1.4s ease-in-out infinite}
+@keyframes skp{0%{background-position:100% 0}100%{background-position:-100% 0}}
+body.phone .sk-card{width:110px;height:165px}
+body.tizen .sk-card{animation:none}
+/* TV: menyn till vänster får plats med alla rader och klockan, en rad per val */
+body:not(.portrait):not(.phone) .nav-item{padding:13px 20px;margin:4px 20px;white-space:nowrap;font-size:26px}
+body:not(.portrait):not(.phone) .nav-item span{overflow:hidden;text-overflow:ellipsis}
+body:not(.portrait):not(.phone) #clock{padding:12px 40px 30px}
+body.phone .det-bg{display:none}
