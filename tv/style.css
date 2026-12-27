@@ -576,7 +576,7 @@ body.portrait .home .rhero{height:620px}
 .cc-bar{height:38px;padding:0;background:none}
 .cc-bar:before{content:"";position:absolute;left:0;right:0;top:14px;height:10px;border-radius:5px;background:rgba(255,255,255,.25)}
 /* Fyll skärmen (nyp isär eller knappen uppe till höger) */
-body.vzoom #player video{object-fit:cover}
+body.vzoom.vzoomok #player video{object-fit:cover}
 .m-top #m-zoombtn{margin-left:auto}.m-top #m-zoombtn + #m-castbtn{margin-left:10px}
 /* Mobil: långtrycksmenyn som ett ark nerifrån (som Netflix) */
 body.phone #ctx{left:0!important;right:0;top:auto!important;bottom:0;border-radius:28px 28px 0 0;padding:18px 18px 40px;background:#1b2130;color:#fff;box-shadow:0 -20px 60px rgba(0,0,0,.7);z-index:90}
@@ -1198,3 +1198,4 @@ body:not(.portrait):not(.phone) .nav-item{padding:13px 20px;margin:4px 20px;whit
 body:not(.portrait):not(.phone) .nav-item span{overflow:hidden;text-overflow:ellipsis}
 body:not(.portrait):not(.phone) #clock{padding:12px 40px 30px}
 body.phone .det-bg{display:none}
+.m-vh{font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.5);margin:26px 0 4px}
