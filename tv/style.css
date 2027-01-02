@@ -1208,3 +1208,7 @@ body.nur-on #app,body.nur-on #main,body.nur-on .nav{visibility:hidden}
 #nurpill .np-b{width:84px;height:84px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:32px}
 body:not(.phone) #nurpill{display:none!important}
 body.in-player #pfab,body.in-player #nurpill{display:none!important}
+.nowbox{margin:18px 0 8px;padding:18px 22px;border-radius:14px;background:rgba(255,255,255,.06)}
+.nowbox h3{margin:0 0 10px;font-size:26px}
+.nowr{padding:8px 0;border-top:1px solid rgba(255,255,255,.08)}.nowr:first-child{border-top:0}
+.nowr b{display:block;font-size:22px}.nowr span{display:block;font-size:20px;opacity:.75;margin-top:2px}
